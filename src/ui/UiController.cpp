@@ -6,6 +6,7 @@
 
 #include "ui/UiController.h"
 #include "core/IndiaAqi.h"
+#include "core/UsAqi.h"
 #include "ui/BootDiagPolicy.h"
 #include "ui/UiLocalization.h"
 #include "ui/UiRenderLoop.h"
@@ -2166,37 +2167,96 @@ lv_color_t UiController::getHCHOColor(float hcho_ppb, bool valid) {
     return color_for_display_band(DisplayThresholds::classifyHigh(hcho_ppb, thresholds.hcho));
 }
 
-// India NAQI (0-500) for the AQI card and its info screen. Aura's own
-// 0-100 score still drives the header status and alerts.
-AirQuality UiController::getIndiaAirQuality(const SensorData &data) {
+// AQI shown on the AQI card and its info screen: India NAQI or US EPA,
+// chosen by tapping the number on the AQI info screen. Aura's own 0-100
+// score is still used internally (MQTT "aqi").
+AirQuality UiController::getDisplayAirQuality(const SensorData &data) {
     AirQuality aq{};
-    const IndiaAqi::Result result = IndiaAqi::evaluate(data);
-    aq.status = IndiaAqi::categoryName(result.category);
-    if (!result.valid) {
+    int value = 0;
+    int level = 0;  // 0 = invalid, 1..6 = best..worst band of either scale
+    if (storage.config().aqi_us_scale) {
+        const UsAqi::Result r = UsAqi::evaluate(data);
+        aq.status = UsAqi::categoryName(r.category);
+        value = r.value;
+        level = r.valid ? static_cast<int>(r.category) : 0;
+    } else {
+        const IndiaAqi::Result r = IndiaAqi::evaluate(data);
+        aq.status = IndiaAqi::categoryName(r.category);
+        value = r.value;
+        level = r.valid ? static_cast<int>(r.category) : 0;
+    }
+    if (level == 0) {
         aq.score = 0;
         aq.color = color_blue();
         return aq;
     }
-    aq.score = result.value;
-    switch (result.category) {
-        case IndiaAqi::Category::Good:
-        case IndiaAqi::Category::Satisfactory:
-            aq.color = color_green();
-            break;
-        case IndiaAqi::Category::Moderate:
-            aq.color = color_yellow();
-            break;
-        case IndiaAqi::Category::Poor:
-            aq.color = color_orange();
-            break;
-        case IndiaAqi::Category::VeryPoor:
-        case IndiaAqi::Category::Severe:
-        case IndiaAqi::Category::Invalid:
-        default:
-            aq.color = color_red();
-            break;
+    aq.score = value;
+    if (storage.config().aqi_us_scale) {
+        // Good, Moderate, USG, Unhealthy, Very Unhealthy, Hazardous
+        static const uint8_t kUs[] = {0, 1, 2, 3, 4, 4, 4};
+        level = kUs[level];
+    } else {
+        // Good, Satisfactory, Moderate, Poor, Very Poor, Severe
+        static const uint8_t kIn[] = {0, 1, 1, 2, 3, 4, 4};
+        level = kIn[level];
+    }
+    switch (level) {
+        case 1: aq.color = color_green(); break;
+        case 2: aq.color = color_yellow(); break;
+        case 3: aq.color = color_orange(); break;
+        default: aq.color = color_red(); break;
     }
     return aq;
+}
+
+namespace {
+const char *const kAqiTextIndia =
+    "AQI here is the India National Air Quality Index (CPCB scale, not capped at 500) "
+    "calculated live from the current PM2.5 and PM10 readings, using whichever is worse. "
+    "Official city values use 24-hour averages, so this live reading moves faster. "
+    "Tap the number to switch to US AQI.";
+const char *const kAqiTextUs =
+    "AQI here is the US EPA Air Quality Index (2024 PM2.5 breakpoints, not capped at 500) "
+    "calculated live from the current PM2.5 and PM10 readings, using whichever is worse. "
+    "Apps like IQAir use this scale. Tap the number to switch to India AQI.";
+const char *const kAqiBandsIndia[4] = {
+    "Good / Satisfactory: 0-100\nMinimal to minor impact on sensitive people",
+    "Moderate: 101-200\nBreathing discomfort for sensitive groups, run a purifier",
+    "Poor: 201-300\nDiscomfort for most people, keep windows closed",
+    "Very Poor / Severe: >300, no upper limit\nRespiratory illness risk, purify air and limit exposure",
+};
+const char *const kAqiBandsUs[4] = {
+    "Good: 0-50\nAir quality is satisfactory",
+    "Moderate: 51-100\nUnusually sensitive people should reduce exertion",
+    "Unhealthy for Sensitive Groups: 101-150\nRun a purifier, limit exertion",
+    "Unhealthy and worse: >150, no upper limit\nEveryone affected, purify air and limit exposure",
+};
+} // namespace
+
+void UiController::apply_aqi_scale_texts() {
+    const bool us = storage.config().aqi_us_scale;
+    const char *const *bands = us ? kAqiBandsUs : kAqiBandsIndia;
+    if (objects.label_aqi_text) safe_label_set_text_static(objects.label_aqi_text, us ? kAqiTextUs : kAqiTextIndia);
+    if (objects.label_aqi_excellent) safe_label_set_text_static(objects.label_aqi_excellent, bands[0]);
+    if (objects.label_aqi_acceptable) safe_label_set_text_static(objects.label_aqi_acceptable, bands[1]);
+    if (objects.label_aqi_uncomfortable) safe_label_set_text_static(objects.label_aqi_uncomfortable, bands[2]);
+    if (objects.label_aqi_poor) safe_label_set_text_static(objects.label_aqi_poor, bands[3]);
+    if (info_sensor == INFO_AQI && objects.label_sensor_info_title) {
+        safe_label_set_text(objects.label_sensor_info_title, us ? "AQI (US)" : "AQI (India)");
+    }
+}
+
+void UiController::on_aqi_scale_event(lv_event_t *e) {
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED || info_sensor != INFO_AQI) {
+        return;
+    }
+    storage.config().aqi_us_scale = !storage.config().aqi_us_scale;
+    if (!storage.saveConfig(true)) {
+        storage.requestSave();
+        LOGE("UI", "failed to persist AQI scale change");
+    }
+    apply_aqi_scale_texts();
+    update_sensor_info_ui();
 }
 
 AirQuality UiController::getAirQuality(const SensorData &data) {

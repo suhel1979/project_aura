@@ -587,18 +587,21 @@ namespace Config {
     constexpr float AQ_CO_GREEN_MAX_PPM = 9.0f;
     constexpr float AQ_CO_YELLOW_MAX_PPM = 35.0f;
     constexpr float AQ_CO_ORANGE_MAX_PPM = 100.0f;
-    constexpr float AQ_PM25_GREEN_MAX_UGM3 = 12.0f;
-    constexpr float AQ_PM25_YELLOW_MAX_UGM3 = 35.0f;
-    constexpr float AQ_PM25_ORANGE_MAX_UGM3 = 55.0f;
-    constexpr float AQ_PM1_GREEN_MAX_UGM3 = 10.0f;
-    constexpr float AQ_PM1_YELLOW_MAX_UGM3 = 25.0f;
-    constexpr float AQ_PM1_ORANGE_MAX_UGM3 = 50.0f;
-    constexpr float AQ_PM4_GREEN_MAX_UGM3 = 25.0f;
-    constexpr float AQ_PM4_YELLOW_MAX_UGM3 = 50.0f;
-    constexpr float AQ_PM4_ORANGE_MAX_UGM3 = 75.0f;
-    constexpr float AQ_PM10_GREEN_MAX_UGM3 = 54.0f;
-    constexpr float AQ_PM10_YELLOW_MAX_UGM3 = 154.0f;
-    constexpr float AQ_PM10_ORANGE_MAX_UGM3 = 254.0f;
+    // PM bands follow India CPCB NAQI: green = Good, yellow = Satisfactory,
+    // orange = Moderate, red = Poor or worse. PM1 and PM4 have no CPCB band
+    // and use the PM2.5 limits.
+    constexpr float AQ_PM25_GREEN_MAX_UGM3 = 30.0f;
+    constexpr float AQ_PM25_YELLOW_MAX_UGM3 = 60.0f;
+    constexpr float AQ_PM25_ORANGE_MAX_UGM3 = 90.0f;
+    constexpr float AQ_PM1_GREEN_MAX_UGM3 = 30.0f;
+    constexpr float AQ_PM1_YELLOW_MAX_UGM3 = 60.0f;
+    constexpr float AQ_PM1_ORANGE_MAX_UGM3 = 90.0f;
+    constexpr float AQ_PM4_GREEN_MAX_UGM3 = 30.0f;
+    constexpr float AQ_PM4_YELLOW_MAX_UGM3 = 60.0f;
+    constexpr float AQ_PM4_ORANGE_MAX_UGM3 = 90.0f;
+    constexpr float AQ_PM10_GREEN_MAX_UGM3 = 50.0f;
+    constexpr float AQ_PM10_YELLOW_MAX_UGM3 = 100.0f;
+    constexpr float AQ_PM10_ORANGE_MAX_UGM3 = 250.0f;
     constexpr float AQ_PM05_GREEN_MAX_PPCM3 = 250.0f;
     constexpr float AQ_PM05_YELLOW_MAX_PPCM3 = 600.0f;
     constexpr float AQ_PM05_ORANGE_MAX_PPCM3 = 1200.0f;
@@ -757,6 +760,7 @@ namespace Config {
         bool header_status_enabled = true;
         bool led_indicators = true;
         bool alert_blink = true;
+        bool aqi_us_scale = false;  // AQI card: false = India NAQI, true = US EPA
         bool screen_flip_180 = SCREEN_FLIP_180_DEFAULT;
         bool asc_enabled = true;
         bool pressure_altitude_set = false;

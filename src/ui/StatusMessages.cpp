@@ -5,6 +5,7 @@
 // Purchase a Commercial License: see COMMERCIAL_LICENSE_SUMMARY.md
 
 #include "ui/StatusMessages.h"
+#include "config/AppConfig.h"
 #include "ui/UiStrings.h"
 #include "core/MathUtils.h"
 
@@ -115,13 +116,13 @@ StatusMessageResult build_status_messages(const SensorData &data,
 
     if (data.pm25_valid && std::isfinite(data.pm25) && data.pm25 >= 0.0f) {
         result.has_valid = true;
-        if (data.pm25 >= 55.0f) {
+        if (data.pm25 > Config::AQ_PM25_ORANGE_MAX_UGM3) {
             pm25_sev = STATUS_RED;
             pm25_msg = text(TextId::MsgPm25VeryHigh);
-        } else if (data.pm25 >= 35.0f) {
+        } else if (data.pm25 > Config::AQ_PM25_YELLOW_MAX_UGM3) {
             pm25_sev = STATUS_ORANGE;
             pm25_msg = text(TextId::MsgPm25High);
-        } else if (data.pm25 >= 12.0f) {
+        } else if (data.pm25 > Config::AQ_PM25_GREEN_MAX_UGM3) {
             pm25_sev = STATUS_YELLOW;
             pm25_msg = text(TextId::MsgPm25Elevated);
         }
@@ -129,13 +130,13 @@ StatusMessageResult build_status_messages(const SensorData &data,
 
     if (data.pm1_valid && std::isfinite(data.pm1) && data.pm1 >= 0.0f) {
         result.has_valid = true;
-        if (data.pm1 >= 50.0f) {
+        if (data.pm1 > Config::AQ_PM1_ORANGE_MAX_UGM3) {
             pm1_sev = STATUS_RED;
             pm1_msg = text(TextId::MsgPm1VeryHigh);
-        } else if (data.pm1 >= 25.0f) {
+        } else if (data.pm1 > Config::AQ_PM1_YELLOW_MAX_UGM3) {
             pm1_sev = STATUS_ORANGE;
             pm1_msg = text(TextId::MsgPm1High);
-        } else if (data.pm1 >= 10.0f) {
+        } else if (data.pm1 > Config::AQ_PM1_GREEN_MAX_UGM3) {
             pm1_sev = STATUS_YELLOW;
             pm1_msg = text(TextId::MsgPm1Elevated);
         }
@@ -143,13 +144,13 @@ StatusMessageResult build_status_messages(const SensorData &data,
 
     if (data.pm10_valid && std::isfinite(data.pm10) && data.pm10 >= 0.0f) {
         result.has_valid = true;
-        if (data.pm10 >= 254.0f) {
+        if (data.pm10 > Config::AQ_PM10_ORANGE_MAX_UGM3) {
             pm10_sev = STATUS_RED;
             pm10_msg = text(TextId::MsgPm10VeryHigh);
-        } else if (data.pm10 >= 154.0f) {
+        } else if (data.pm10 > Config::AQ_PM10_YELLOW_MAX_UGM3) {
             pm10_sev = STATUS_ORANGE;
             pm10_msg = text(TextId::MsgPm10High);
-        } else if (data.pm10 >= 54.0f) {
+        } else if (data.pm10 > Config::AQ_PM10_GREEN_MAX_UGM3) {
             pm10_sev = STATUS_YELLOW;
             pm10_msg = text(TextId::MsgPm10Elevated);
         }

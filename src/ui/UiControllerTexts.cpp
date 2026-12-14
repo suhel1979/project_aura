@@ -104,6 +104,7 @@ void UiController::update_sensor_info_texts() {
     if (objects.label_aqi_acceptable) safe_label_set_text_static(objects.label_aqi_acceptable, UiText::InfoAqiAcceptable());
     if (objects.label_aqi_uncomfortable) safe_label_set_text_static(objects.label_aqi_uncomfortable, UiText::InfoAqiUncomfortable());
     if (objects.label_aqi_poor) safe_label_set_text_static(objects.label_aqi_poor, UiText::InfoAqiPoor());
+    apply_aqi_scale_texts();
     if (objects.label_co2_text) safe_label_set_text_static(objects.label_co2_text, UiText::InfoCo2Text());
     if (objects.label_co2_excellent) safe_label_set_text_static(objects.label_co2_excellent, UiText::InfoCo2Excellent());
     if (objects.label_co2_acceptable) safe_label_set_text_static(objects.label_co2_acceptable, UiText::InfoCo2Acceptable());

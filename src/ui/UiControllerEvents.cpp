@@ -79,6 +79,7 @@ void show_brief_action_feedback(lv_obj_t *btn) {
 void UiController::on_settings_event_cb(lv_event_t *e) { if (instance_) instance_->on_settings_event(e); }
 void UiController::on_back_event_cb(lv_event_t *e) { if (instance_) instance_->on_back_event(e); }
 void UiController::on_about_event_cb(lv_event_t *e) { if (instance_) instance_->on_about_event(e); }
+void UiController::on_aqi_scale_event_cb(lv_event_t *e) { if (instance_) instance_->on_aqi_scale_event(e); }
 void UiController::on_about_back_event_cb(lv_event_t *e) { if (instance_) instance_->on_about_back_event(e); }
 void UiController::on_web_page_event_cb(lv_event_t *e) { if (instance_) instance_->on_web_page_event(e); }
 void UiController::on_web_page_back_event_cb(lv_event_t *e) { if (instance_) instance_->on_web_page_back_event(e); }

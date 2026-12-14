@@ -198,7 +198,7 @@ void UiController::update_sensor_info_ui() {
             break;
         }
         case INFO_AQI: {
-            const AirQuality aq = getIndiaAirQuality(currentData);
+            const AirQuality aq = getDisplayAirQuality(currentData);
             char buf[16];
             snprintf(buf, sizeof(buf), "%d", aq.score);
             safe_label_set_text(objects.label_sensor_value, buf);
@@ -563,6 +563,14 @@ void UiController::update_sensor_info_ui() {
 }
 
 void UiController::restore_sensor_info_selection() {
+    if (objects.label_sensor_value) {
+        // Tapping the number on the AQI screen switches India / US AQI.
+        if (info_sensor == INFO_AQI) {
+            lv_obj_add_flag(objects.label_sensor_value, LV_OBJ_FLAG_CLICKABLE);
+        } else {
+            lv_obj_clear_flag(objects.label_sensor_value, LV_OBJ_FLAG_CLICKABLE);
+        }
+    }
     switch (info_sensor) {
         case INFO_TEMP: {
             hide_all_sensor_info_containers();
@@ -651,6 +659,7 @@ void UiController::restore_sensor_info_selection() {
             set_visible(objects.hcho_info_graph, false);
             set_visible(objects.label_aqi_text, true);
             set_visible(objects.aqi_info_thresholds, true);
+            apply_aqi_scale_texts();
             update_sensor_info_ui();
             break;
         }

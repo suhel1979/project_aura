@@ -527,7 +527,9 @@ private:
                                    bool valid);
     lv_color_t getHCHOColor(float hcho_ppb, bool valid);
     AirQuality getAirQuality(const SensorData &data);
-    AirQuality getIndiaAirQuality(const SensorData &data);
+    AirQuality getDisplayAirQuality(const SensorData &data);
+    void apply_aqi_scale_texts();
+    void on_aqi_scale_event(lv_event_t *e);
     bool has_poor_gas_background_alert();
     bool has_high_co2_background_alert();
     void update_main_screen_background_alert();
@@ -751,6 +753,7 @@ private:
     static void on_settings_event_cb(lv_event_t *e);
     static void on_back_event_cb(lv_event_t *e);
     static void on_about_event_cb(lv_event_t *e);
+    static void on_aqi_scale_event_cb(lv_event_t *e);
     static void on_about_back_event_cb(lv_event_t *e);
     static void on_web_page_event_cb(lv_event_t *e);
     static void on_web_page_back_event_cb(lv_event_t *e);

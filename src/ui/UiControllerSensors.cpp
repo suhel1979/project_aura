@@ -426,8 +426,8 @@ void UiController::update_sensor_cards(const AirQuality &aq, bool gas_warmup, bo
         set_visible(objects.label_hcho_unit_1, hcho_card.show_unit);
     }
     set_visible(objects.label_hcho_warmup, hcho_card.show_warmup_label);
-    (void)aq;  // card shows India NAQI; Aura score still drives the header
-    const AirQuality india_aq = getIndiaAirQuality(currentData);
+    (void)aq;  // card shows India or US AQI; status messages drive the header
+    const AirQuality india_aq = getDisplayAirQuality(currentData);
     if (objects.label_hcho_value_1) {
         if (hcho_available) {
             snprintf(buf, sizeof(buf), "%d", static_cast<int>(lroundf(currentData.hcho)));

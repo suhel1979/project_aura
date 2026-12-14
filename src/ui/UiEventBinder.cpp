@@ -77,6 +77,7 @@ void UiEventBinder::bindAvailableEvents(UiController &owner, int screen_id) {
         {objects.btn_settings_1, UiController::on_settings_event_cb, LV_EVENT_CLICKED},
         {objects.btn_back, UiController::on_back_event_cb, LV_EVENT_CLICKED},
         {objects.btn_about, UiController::on_about_event_cb, LV_EVENT_CLICKED},
+        {objects.label_sensor_value, UiController::on_aqi_scale_event_cb, LV_EVENT_CLICKED},
         {objects.btn_about_back, UiController::on_about_back_event_cb, LV_EVENT_CLICKED},
         {objects.btn_web_page, UiController::on_web_page_event_cb, LV_EVENT_CLICKED},
         {objects.btn_web_page_back, UiController::on_web_page_back_event_cb, LV_EVENT_CLICKED},
