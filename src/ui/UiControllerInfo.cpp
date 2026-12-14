@@ -198,7 +198,7 @@ void UiController::update_sensor_info_ui() {
             break;
         }
         case INFO_AQI: {
-            const AirQuality aq = getAirQuality(currentData);
+            const AirQuality aq = getIndiaAirQuality(currentData);
             char buf[16];
             snprintf(buf, sizeof(buf), "%d", aq.score);
             safe_label_set_text(objects.label_sensor_value, buf);

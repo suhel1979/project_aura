@@ -13,6 +13,7 @@
 
 #include "core/MathUtils.h"
 #include "core/AirQualityEngine.h"
+#include "core/IndiaAqi.h"
 #include "config/AppConfig.h"
 #include "drivers/DfrOptionalGasSensor.h"
 
@@ -706,6 +707,7 @@ size_t buildStatePayload(char *out,
         ah_valid = std::isfinite(ah_gm3);
     }
     const AirQualityEngine::Result aqi = AirQualityEngine::evaluate(data, gas_warmup);
+    const IndiaAqi::Result aqi_in = IndiaAqi::evaluate(data);
     const float pressure_published =
         pressure_to_publish(data.pressure, pressure_altitude_set, pressure_altitude_m);
     const float pressure_delta_3h_published =
@@ -722,7 +724,8 @@ size_t buildStatePayload(char *out,
         !add_float("dew_point", dew_valid, dew_c, 1) ||
         !add_float("absolute_humidity", ah_valid, ah_gm3, 1) ||
         !add_int("co2", data.co2_valid, data.co2) ||
-        !add_int("aqi", aqi.valid, aqi.score)) {
+        !add_int("aqi", aqi.valid, aqi.score) ||
+        !add_int("aqi_in", aqi_in.valid, aqi_in.value)) {
         return 0;
     }
     const bool co_valid = data.co_sensor_present &&

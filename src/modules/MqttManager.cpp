@@ -1060,6 +1060,8 @@ void MqttManager::publishDiscovery(const MqttRuntimeSnapshot &runtime) {
                            "carbon_dioxide", "measurement", "{{ value_json.co2 }}", "");
     publishDiscoverySensor("aqi", "AQI", "",
                            "", "measurement", "{{ value_json.aqi }}", "mdi:gauge");
+    publishDiscoverySensor("aqi_in", "AQI (India NAQI)", "",
+                           "aqi", "measurement", "{{ value_json.aqi_in }}", "");
     publishDiscoverySensor("air_status", "Air Status", "",
                            "", "", "{{ value_json.air_status }}", "mdi:air-filter");
     publishDiscoverySensor("main_issue", "Main Issue", "",

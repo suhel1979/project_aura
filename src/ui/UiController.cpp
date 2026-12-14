@@ -5,6 +5,7 @@
 // Purchase a Commercial License: see COMMERCIAL_LICENSE_SUMMARY.md
 
 #include "ui/UiController.h"
+#include "core/IndiaAqi.h"
 #include "ui/BootDiagPolicy.h"
 #include "ui/UiLocalization.h"
 #include "ui/UiRenderLoop.h"
@@ -2163,6 +2164,39 @@ lv_color_t UiController::getHCHOColor(float hcho_ppb, bool valid) {
     if (!valid || !std::isfinite(hcho_ppb) || hcho_ppb < 0.0f) return color_inactive();
     const DisplayThresholds::Config thresholds = displayThresholds.snapshot();
     return color_for_display_band(DisplayThresholds::classifyHigh(hcho_ppb, thresholds.hcho));
+}
+
+// India NAQI (0-500) for the AQI card and its info screen. Aura's own
+// 0-100 score still drives the header status and alerts.
+AirQuality UiController::getIndiaAirQuality(const SensorData &data) {
+    AirQuality aq{};
+    const IndiaAqi::Result result = IndiaAqi::evaluate(data);
+    aq.status = IndiaAqi::categoryName(result.category);
+    if (!result.valid) {
+        aq.score = 0;
+        aq.color = color_blue();
+        return aq;
+    }
+    aq.score = result.value;
+    switch (result.category) {
+        case IndiaAqi::Category::Good:
+        case IndiaAqi::Category::Satisfactory:
+            aq.color = color_green();
+            break;
+        case IndiaAqi::Category::Moderate:
+            aq.color = color_yellow();
+            break;
+        case IndiaAqi::Category::Poor:
+            aq.color = color_orange();
+            break;
+        case IndiaAqi::Category::VeryPoor:
+        case IndiaAqi::Category::Severe:
+        case IndiaAqi::Category::Invalid:
+        default:
+            aq.color = color_red();
+            break;
+    }
+    return aq;
 }
 
 AirQuality UiController::getAirQuality(const SensorData &data) {

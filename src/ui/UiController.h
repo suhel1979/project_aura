@@ -527,6 +527,7 @@ private:
                                    bool valid);
     lv_color_t getHCHOColor(float hcho_ppb, bool valid);
     AirQuality getAirQuality(const SensorData &data);
+    AirQuality getIndiaAirQuality(const SensorData &data);
     bool has_poor_gas_background_alert();
     bool has_high_co2_background_alert();
     void update_main_screen_background_alert();

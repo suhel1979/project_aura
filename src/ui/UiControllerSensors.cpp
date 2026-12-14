@@ -426,20 +426,22 @@ void UiController::update_sensor_cards(const AirQuality &aq, bool gas_warmup, bo
         set_visible(objects.label_hcho_unit_1, hcho_card.show_unit);
     }
     set_visible(objects.label_hcho_warmup, hcho_card.show_warmup_label);
+    (void)aq;  // card shows India NAQI; Aura score still drives the header
+    const AirQuality india_aq = getIndiaAirQuality(currentData);
     if (objects.label_hcho_value_1) {
         if (hcho_available) {
             snprintf(buf, sizeof(buf), "%d", static_cast<int>(lroundf(currentData.hcho)));
         } else if (hcho_warmup) {
             snprintf(buf, sizeof(buf), "...");
         } else {
-            snprintf(buf, sizeof(buf), "%d", aq.score);
+            snprintf(buf, sizeof(buf), "%d", india_aq.score);
         }
         safe_label_set_text(objects.label_hcho_value_1, buf);
         set_visible(objects.label_hcho_value_1, hcho_card.show_value);
     }
     if (objects.dot_hcho_1) {
         lv_color_t hcho_col = hcho_available ? getHCHOColor(currentData.hcho, true)
-                                             : (hcho_warmup ? color_blue() : aq.color);
+                                             : (hcho_warmup ? color_blue() : india_aq.color);
         set_dot_color(objects.dot_hcho_1, alert_color_for_mode(hcho_col));
     }
 
