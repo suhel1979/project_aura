@@ -1,0 +1,31 @@
+# Builds the Aura AQ 4.3" OTA firmware with ESP-IDF 6.1 on every push.
+# Download aura_aq.bin from the run's Artifacts and upload it in the
+# device dashboard: System -> Firmware OTA.
+name: Build 4.3 firmware
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v6.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build (profile 4_3)
+        shell: bash
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          . "$IDF_PATH/export.sh"
+          python scripts/idf_prepare.py --profile 4_3 --build-dir build-idf-4_3
+          idf.py -B build-idf-4_3 -D AURA_PROFILE=4_3 build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aura-4_3-ota-firmware
+          path: build-idf-4_3/aura_aq.bin
+          if-no-files-found: error
